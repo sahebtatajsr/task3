@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extended Blue Calculator</title>
+    <style>
+        /* Centered page container */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Calculator frame matching original color scheme */
+        .calculator {
+            background-color: #3fa5f3;
+            width: 320px;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        /* Top display screen */
+        .display {
+            background-color: #ffffff;
+            height: 70px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 15px;
+            font-size: 2.5rem;
+            color: #000000;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+
+        /* Updated CSS Grid with 4 standard columns */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        /* Dark blue button styling */
+        .btn {
+            background-color: #1a62bf;
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            height: 65px;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.1s;
+        }
+
+        /* Spans the equals button vertically across 2 grid rows */
+        .btn-equals {
+            grid-row: span 2;
+            height: 145px; /* Fits two rows plus the gap space */
+        }
+
+        /* Interaction feedback colors */
+        .btn:hover {
+            background-color: #144e99;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Display Screen -->
+        <div class="display" id="screen">0</div>
+
+        <!-- Layout Grid including new buttons -->
+        <div class="buttons-grid">
+            <!-- Row 1 -->
+            <button class="btn" data-val="C">C</button>
+            <button class="btn" data-val="/">/</button>
+            <button class="btn" data-val="*">*</button>
+            <button class="btn" data-val="-">-</button>
+
+            <!-- Row 2 -->
+            <button class="btn" data-val="7">7</button>
+            <button class="btn" data-val="8">8</button>
+            <button class="btn" data-val="9">9</button>
+            <button class="btn" data-val="+">+</button>
+
+            <!-- Row 3 -->
+            <button class="btn" data-val="4">4</button>
+            <button class="btn" data-val="5">5</button>
+            <button class="btn" data-val="6">6</button>
+            <!-- Equals starts here and stretches down -->
+            <button class="btn btn-equals" data-val="=">=</button>
+
+            <!-- Row 4 -->
+            <button class="btn" data-val="1">1</button>
+            <button class="btn" data-val="2">2</button>
+            <button class="btn" data-val="3">3</button>
+
+            <!-- Row 5 -->
+            <button class="btn" data-val="0">0</button>
+        </div>
+    </div>
+
+    <script>
+        const screen = document.getElementById('screen');
+        const buttons = document.querySelectorAll('.btn');
+        
+        let currentInput = '';
+        let previousInput = '';
+        let operator = '';
+        let shouldResetDisplay = false;
+
+        // Loop to add action event listener to every grid key
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                const value = button.getAttribute('data-val');
+
+                // Dedicated clear button execution
+                if (value === 'C') {
+                    currentInput = '';
+                    previousInput = '';
+                    operator = '';
+                    screen.innerText = '0';
+                    return;
+                }
+
+                if (value === '=') {
+                    // Evaluate math statement
+                    if (currentInput !== '' && previousInput !== '' && operator !== '') {
+                        currentInput = calculate(previousInput, currentInput, operator);
+                        screen.innerText = currentInput;
+                        previousInput = '';
+                        operator = '';
+                        shouldResetDisplay = true;
+                    }
+                } else if (value === '+' || value === '-' || value === '*' || value === '/') {
+                    // Operator state management
+                    if (currentInput !== '') {
+                        if (previousInput !== '') {
+                            previousInput = calculate(previousInput, currentInput, operator);
+                        } else {
+                            previousInput = currentInput;
+                        }
+                        operator = value;
+                        currentInput = '';
+                        screen.innerText = previousInput;
+                    }
+                } else {
+                    // Clear out default initial zeros or old history resets
+                    if (currentInput === '0' || shouldResetDisplay) {
+                        currentInput = value;
+                        shouldResetDisplay = false;
+                    } else {
+                        currentInput += value;
+                    }
+                    screen.innerText = currentInput;
+                }
+            });
+        });
+
+        // Expanded conditional block logic with multiplication and division safety checks
+        function calculate(num1, num2, op) {
+            const n1 = parseFloat(num1);
+            const n2 = parseFloat(num2);
+            
+            if (op === '+') return (n1 + n2).toString();
+            if (op === '-') return (n1 - n2).toString();
+            if (op === '*') return (n1 * n2).toString();
+            if (op === '/') {
+                if (n2 === 0) return 'Error'; // Division by zero safety catch
+                return (n1 / n2).toString();
+            }
+            return num2;
+        }
+    </script>
+</body>
+</html>
